@@ -1,0 +1,68 @@
+import sqlite3
+
+DB_NAME = "jadwal.db"
+
+def get_connection():
+    return sqlite3.connect(DB_NAME)
+
+def init_db():
+    """Membuat jadwal table (kalo belum ada) 
+        -Abizar"""
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS jadwal (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nama TEXT NOT NULL,
+            hari TEXT NOT NULL,
+            jam_mulai TEXT NOT NULL,
+            jam_selesai TEXT NOT NULL
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+def tambah_jadwal(nama, hari, jam_mulai, jam_selesai):
+    """Add one busy time slot for a member."""
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "INSERT INTO jadwal (nama, hari, jam_mulai, jam_selesai) VALUES (?, ?, ?, ?)",
+        (nama, hari, jam_mulai, jam_selesai),
+    )
+
+    conn.commit()
+    conn.close()
+
+def ambil_semua_jadwal():
+    """Mengembalikan semua jadwal grouped by member and day"""
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT nama, hari, jam_mulai, jam_selesai FROM jadwal")
+    rows = cursor.fetchall()  # List of tuples: [(nama, hari, mulai, selesai), ...]
+    conn.close()
+
+    # Convert DB rows ke format dictionary untuk fitur/
+    hasil = {}
+    for nama, hari, jam_mulai, jam_selesai in rows:
+        if nama not in hasil:
+            hasil[nama] = {}
+        if hari not in hasil[nama]:
+            hasil[nama][hari] = []
+        hasil[nama][hari].append((jam_mulai, jam_selesai))
+
+    return hasil
+
+def hapus_jadwal(jadwal_id):
+    """Delete schedule row berdasarkan ID-nya"""
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("DELETE FROM jadwal WHERE id = ?", (jadwal_id,))
+
+    conn.commit()
+    conn.close()
