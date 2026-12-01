@@ -50,10 +50,12 @@ def ambil_semua_jadwal():
     hasil = {}
     for nama, hari, jam_mulai, jam_selesai in rows:
         if nama not in hasil:
-            hasil[nama] = {}
-        if hari not in hasil[nama]:
-            hasil[nama][hari] = []
-        hasil[nama][hari].append((jam_mulai, jam_selesai))
+            hasil[nama] = []
+        hasil[nama].append({
+            "hari": hari,
+            "mulai": jam_mulai,
+            "selesai": jam_selesai,
+        })
 
     return hasil
 
