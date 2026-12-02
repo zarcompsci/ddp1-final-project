@@ -42,16 +42,16 @@ def ambil_semua_jadwal():
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("SELECT nama, hari, jam_mulai, jam_selesai FROM jadwal")
+    cursor.execute("SELECT id, nama, hari, jam_mulai, jam_selesai FROM jadwal")
     rows = cursor.fetchall()  # List of tuples: [(nama, hari, mulai, selesai), ...]
     conn.close()
 
-    # Convert DB rows ke format dictionary untuk fitur/
     hasil = {}
-    for nama, hari, jam_mulai, jam_selesai in rows:
+    for jadwal_id, nama, hari, jam_mulai, jam_selesai in rows:
         if nama not in hasil:
             hasil[nama] = []
         hasil[nama].append({
+            "id": jadwal_id,
             "hari": hari,
             "mulai": jam_mulai,
             "selesai": jam_selesai,
@@ -65,6 +65,8 @@ def hapus_jadwal(jadwal_id):
     cursor = conn.cursor()
 
     cursor.execute("DELETE FROM jadwal WHERE id = ?", (jadwal_id,))
+    berhasil = cursor.rowcount > 0
 
     conn.commit()
     conn.close()
+    return berhasil
