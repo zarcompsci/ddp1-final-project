@@ -1,41 +1,5 @@
-import sqlite3
-
-DB_NAME = "jadwal.db"
-
-
-def get_connection():
-    return sqlite3.connect(DB_NAME)
-
-
-def ambil_semua_jadwal():
-
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        SELECT id, nama, hari, jam_mulai, jam_selesai
-        FROM jadwal
-        ORDER BY hari, jam_mulai
-    """)
-
-    rows = cursor.fetchall()
-    conn.close()
-
-    hasil = {}
-
-    for jadwal_id, nama, hari, mulai, selesai in rows:
-
-        if nama not in hasil:
-            hasil[nama] = []
-
-        hasil[nama].append({
-            "id": jadwal_id,
-            "hari": hari,
-            "mulai": mulai,
-            "selesai": selesai
-        })
-
-    return hasil
+from database import ambil_semua_jadwal, hapus_jadwal
+from fitur.cari_waktu_kosong import HARI
 
 
 def tampilkan_jadwal():
@@ -50,7 +14,12 @@ def tampilkan_jadwal():
 
         print(f"\nJadwal sibuk {nama}:")
 
-        for jadwal in daftar:
+        daftar_urut = sorted(
+            daftar,
+            key = lambda x: (HARI.index(x["hari"]), x["mulai"])
+        )
+
+        for jadwal in daftar_urut:
             print(
                 f"ID: {jadwal['id']} | "
                 f"{jadwal['hari']} | "
@@ -59,22 +28,8 @@ def tampilkan_jadwal():
             )
 
 
-def hapus_jadwal(jadwal_id):
-
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        "DELETE FROM jadwal WHERE id = ?",
-        (jadwal_id,)
-    )
-
-    berhasil = cursor.rowcount > 0
-
-    conn.commit()
-    conn.close()
-
-    if berhasil:
+def hapus_jadwal_sibuk(jadwal_id):
+    if hapus_jadwal(jadwal_id):
         print("Jadwal berhasil dihapus.")
     else:
         print("ID jadwal tidak ditemukan.")
