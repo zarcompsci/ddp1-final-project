@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TemuWaktu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#e8f4f0;--surface:#fff;--ink:#12383a;--mute:#5b7b78;--line:#d3e7e1;--ok:#1f9d83;--soft:#dcf3ec;--busy:#f29b7c;--glow:0 14px 34px -12px rgba(31,157,131,.5);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;background:radial-gradient(820px 480px at 88% -8%,#c6eee3,transparent 60%),radial-gradient(640px 460px at -8% 26%,#dcf0fa,transparent 58%),var(--bg);background-repeat:no-repeat}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);gap:18px;max-width:1320px;margin:0 auto;padding:18px}
+.side{position:sticky;top:18px;align-self:start;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 14px 30px -20px rgba(31,100,90,.4)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em;margin-bottom:16px}
+.nav{display:grid;gap:2px;margin-bottom:18px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:var(--mute);text-decoration:none;font-weight:600}
+.nav a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.nav a:hover{background:var(--soft);color:var(--ink)}.nav a:hover::before{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.side h3{font-size:.85rem;margin:0;color:var(--ink)}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:26px;min-height:220px;margin-bottom:18px;background:linear-gradient(135deg,#d3f1e8,#ebf9f5 55%,#e0f1fb);border:1px solid var(--line);box-shadow:var(--glow);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.hero>div{position:relative;z-index:1}
+.hero h1{margin:0 0 4px;font-size:clamp(1.8rem,4vw,2.5rem);letter-spacing:-.035em;font-weight:800}
+.hero p{margin:0;color:var(--mute);max-width:34ch}
+.lanskap{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px;z-index:0}
+.unggulan{align-self:flex-end;min-width:220px;padding:14px 18px;border-radius:20px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);box-shadow:0 14px 32px -12px rgba(31,157,131,.6)}
+.mini{font-size:.78rem;color:var(--mute);font-weight:600}.besar{font-size:1.05rem;font-weight:800}.besar2{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;color:var(--ok)}
+.dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.kol{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 14px 30px -22px rgba(31,100,90,.45)}
+.card h2{display:flex;align-items:center;gap:10px;font-size:1.05rem;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+.no{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;font-size:.78rem;box-shadow:0 0 0 4px rgba(31,157,131,.16)}
+.cari{background:linear-gradient(160deg,#eefaf6,#d8f2ea);box-shadow:var(--glow)}
+.sub{font-size:.95rem;font-weight:700;margin:20px 0 0}
+label{display:block;font-size:.82rem;color:var(--mute);margin:12px 0 4px;font-weight:600}
+input,select,textarea{font:inherit;color:var(--ink)}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#f6fbf9}
+input[type=checkbox]{width:auto}
+button{font:inherit;font-weight:600;color:var(--ink);cursor:pointer;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:12px}
+button:hover{background:var(--soft)}
+button.utama{background:var(--ok);border-color:var(--ok);color:#fff;width:100%;margin-top:14px;box-shadow:0 10px 22px -8px rgba(31,157,131,.6)}
+button.kecil{padding:4px 10px;font-size:.8rem;border-radius:10px}
+:focus-visible{outline:3px solid #7fd6c2;outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;gap:10px}
+.step input{text-align:center;font-size:1.3rem;font-weight:800;max-width:96px;background:#fff}
+.step button{width:40px;height:40px;border-radius:50%;padding:0;font-size:1.2rem}
+.aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pesan{min-height:1.2em;font-size:.85rem;margin:8px 0 0;color:#c2603d}
+.wj{font-size:.8rem;color:var(--mute);margin:4px 0}
+.kosong{color:var(--mute);margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chips label{display:flex;align-items:center;gap:6px;margin:0;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:.88rem;color:var(--ink)}
+.org{border-top:1px solid var(--line);padding:8px 0}.org:first-child{border-top:0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slot{display:grid;grid-template-columns:5.2rem 1fr;gap:2px 14px;padding:12px 14px;margin-top:10px;border:1px solid var(--line);border-radius:18px;background:#fafefd}
+.slot .hari{font-weight:700}.slot .jam{font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
+.slot small{grid-column:2;color:var(--mute)}.slot .abs{color:#c2603d}
+.skor{display:inline-block;background:var(--ok);color:#fff;border-radius:99px;padding:1px 10px;font-size:.76rem;margin-left:8px;vertical-align:2px;box-shadow:0 0 0 3px rgba(31,157,131,.16)}
+.pilih{grid-column:2;justify-self:start;margin-top:4px}
+.peta{overflow-x:auto}
+table{border-collapse:separate;border-spacing:2px;width:100%;min-width:520px;font-size:.75rem}
+th{font-weight:600;color:var(--mute);padding:2px}
+td.t{color:var(--mute);text-align:right;padding-right:6px;white-space:nowrap;width:3rem}
+td.c{height:15px;border-radius:4px;background:color-mix(in srgb,var(--ok) calc(var(--p) * 100%),#eef7f4)}
+td.g{height:15px;border-radius:4px;background:#eef7f4;cursor:pointer;touch-action:none;user-select:none}
+td.g.on{background:var(--busy);box-shadow:0 0 9px rgba(242,155,124,.6)}
+td[data-rr]{cursor:pointer}
+.legenda{font-size:.8rem;color:var(--mute);margin-top:8px}
+textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#f6fbf9;font-size:.8rem}
+details{margin-top:14px}summary{cursor:pointer;font-weight:700;margin-bottom:8px}
+.opsi{display:flex;align-items:center;gap:8px;margin:8px 0 0;color:var(--ink);font-size:.88rem}
+button.pri{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 8px 18px -8px rgba(31,157,131,.6)}button.pri:hover{background:#188a72}button:disabled{opacity:.45;cursor:default}
+@media (max-width:1000px){.app{grid-template-columns:1fr;padding:12px}.side{position:static}.nav{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.dash{display:flex;flex-direction:column}.kol{display:contents}.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}.hero{padding:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="logo"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#bfe8dd" stroke-width="4"/><path d="M16 4a12 12 0 0 1 11.4 8.3" fill="none" stroke="#1f9d83" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="16" r="3.2" fill="#1f9d83"/></svg>TemuWaktu</div>
+<nav class="nav" aria-label="Navigasi"><a href="#isi">Isi jadwal</a><a href="#cari">Atur pencarian</a><a href="#hasil">Hasil</a><a href="#cadangan">Kotak salin</a></nav>
+<h3>Jadwal aktif</h3>
+<p class="wj">Satu jadwal = satu kelompok untuk satu minggu. Untuk minggu berikutnya, buat jadwal baru dan salin dari yang sekarang.</p>
+<select id="grup" aria-label="Jadwal aktif"></select>
+<div class="aksi"><button class="kecil pri" id="bukaBaru">+ Jadwal baru</button><button class="kecil" id="hapusGrup">Hapus jadwal ini</button></div>
+<div id="panelBaru" hidden>
+<label for="grupBaru">Nama jadwal baru</label><input id="grupBaru" placeholder="Contoh: Rapat minggu 14 Des">
+<label class="opsi"><input type="radio" name="asal" value="kosong" checked>Mulai dari kosong</label>
+<label class="opsi"><input type="radio" name="asal" value="salin">Salin isi dari jadwal yang sekarang</label>
+<div class="aksi"><button class="kecil pri" id="buatBaru">Buat jadwal</button><button class="kecil" id="batalBaru">Batal</button></div>
+</div>
+<p class="pesan" id="pesanGrup" role="status"></p>
+</aside>
+<main>
+<header class="hero"><div><h1><span id="sapa">Halo</span>!</h1><p id="ringkas"></p></div><div class="unggulan" id="unggulan"></div>
+<svg class="lanskap" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q70 30 140 62 T280 52 T400 40 V120 H0Z" fill="#c4eadf"/><path d="M0 92 Q90 56 180 84 T400 68 V120 H0Z" fill="#96d6c3"/><path d="M0 112 Q120 84 230 106 T400 96 V120 H0Z" fill="#62c1a8"/></svg></header>
+<div class="dash">
+<div class="kol">
+<section class="card o1" id="isi"><h2><span class="no">1</span>Isi jadwal sibuk</h2>
+<p class="wj">Ketik nama, lalu klik atau seret kotak untuk menandai jam sibuk. Klik nama hari atau jam untuk menandai sekaligus. Tersimpan otomatis.</p>
+<div class="row"><div><label for="namaGrid">Nama</label><input id="namaGrid" list="daftarNama" placeholder="Ketik atau pilih nama" autocomplete="off"></div><div><label for="salinDari">Salin jadwal dari</label><select id="salinDari"></select></div></div>
+<label>Isi cepat (ditambahkan ke jadwal nama di atas)</label><div class="chips" id="preset"></div>
+<p class="pesan" id="pesanGrid" role="status"></p>
+<div class="peta" id="grid"></div>
+<div class="aksi"><button class="kecil" id="kosongkanOrang">Hapus semua jadwal orang ini</button></div></section>
+<section class="card o3" id="hasil"><h2><span class="no">3</span>Waktu kosong bersama</h2>
+<div id="semua"></div>
+<h3 class="sub">Jadwal paling optimal</h3><p class="kosong" id="infoOpt"></p><div id="optimal"></div></section>
+</div>
+<div class="kol">
+<section class="card cari o2" id="cari"><h2><span class="no">2</span>Atur pencarian</h2>
+<label for="durasi">Durasi minimal (jam)</label>
+<div class="step"><button id="kurang" aria-label="Kurangi durasi">&minus;</button><input id="durasi" type="number" min="0.5" step="0.5" value="1"><button id="tambahDur" aria-label="Tambah durasi">+</button></div>
+<div class="row"><div><label for="awal">Cari mulai</label><input id="awal" type="time" value="08:00"></div><div><label for="akhir">Sampai</label><input id="akhir" type="time" value="22:00"></div></div>
+<div class="row"><div><label for="filterHari">Hari yang dicari</label><select id="filterHari"><option value="semua">Semua hari</option><option value="kerja">Hari kerja (Sen–Jum)</option><option value="akhir">Akhir pekan (Sab–Min)</option></select></div><div><label for="jeda">Jeda antar kegiatan</label><select id="jeda"><option value="0">Tanpa jeda</option><option value="15">15 menit</option><option value="30">30 menit</option></select></div></div>
+<label>Peserta yang dihitung</label><div class="chips" id="peserta"></div>
+<p class="wj">Centang “wajib” pada orang yang harus hadir. Slot yang memuat mereka diprioritaskan.</p>
+<div class="chips"><label><input type="checkbox" id="makan">Hindari jam makan siang (12:00–13:00)</label></div></section>
+<section class="card o4" id="terpilihBox" hidden><h2>Jadwal terpilih</h2><div id="terpilih"></div>
+<div class="row"><div><label for="acaraNama">Nama acara</label><input id="acaraNama" placeholder="Contoh: Rapat kelompok"></div><div><label for="acaraLokasi">Lokasi atau link meeting</label><input id="acaraLokasi" placeholder="Contoh: Zoom atau Ruang 2.1"></div></div><div class="aksi"><button id="salinTerpilih">Salin teks</button><button id="buatIcs">Buat teks kalender (.ics)</button><button id="batalPilih">Batalkan pilihan</button></div></section>
+<section class="card o6"><h2>Ringkasan jadwal</h2><div id="daftar"></div>
+<details id="manual"><summary>Input manual (opsional)</summary>
+<label for="nama">Nama</label><input id="nama" list="daftarNama" placeholder="Nama anggota" autocomplete="off"><datalist id="daftarNama"></datalist>
+<label>Hari (boleh pilih lebih dari satu)</label><div class="chips" id="hariPilih"></div>
+<div class="row"><div><label for="mulai">Jam mulai</label><input id="mulai" type="time" value="09:00"></div><div><label for="selesai">Jam selesai</label><input id="selesai" type="time" value="11:00"></div></div>
+<button class="utama" id="tambah">Simpan jadwal sibuk</button><p class="pesan" id="pesan" role="status"></p>
+<div class="aksi"><button class="kecil" id="batalEdit" hidden>Batal ubah</button><button class="kecil" id="hapusSemua">Hapus semua jadwal grup ini</button></div></details></section>
+<section class="card o7" id="cadangan"><h2>Kotak salin</h2><p class="wj">Data tersimpan di server (jadwal.db), jadi semua orang yang membuka website ini melihat data yang sama.</p>
+<textarea id="kotak" aria-label="Kotak teks" placeholder="Hasil salin atau teks .ics muncul di sini."></textarea>
+<p class="pesan" id="pesan2" role="status"></p></section>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+const HARI=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+const LANGKAH=30;
+let jadwal=[],nextId=1,nonaktif=new Set(),wajib=new Set(),terpilih=null,editId=null,hapusSiap=false,hasilTerakhir=[];
+let semua={"Kelompok 1":{jadwal:[],nextId:1,terpilih:null}},grupAktif="Kelompok 1";
+
+function pakai(){const g=semua[grupAktif];jadwal=g.jadwal;nextId=Math.max(g.nextId||1,...g.jadwal.map(j=>j.id+1));terpilih=g.terpilih||null;nonaktif=new Set();wajib=new Set();editId=null}
+const SEP="|||";
+let sinkron={},sinkronPilih={},antrean=Promise.resolve();
+function kirim(url,b){antrean=antrean.then(()=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})).then(r=>{if(!r.ok)throw 0}).catch(()=>{$("ringkas").textContent="Gagal menyimpan ke server. Periksa koneksi lalu muat ulang halaman."})}
+function sig(g,n){return JSON.stringify(semua[g].jadwal.filter(j=>j.nama===n).map(j=>[j.hari,j.mulai,j.selesai]).sort())}
+function catatSinkron(){sinkron={};sinkronPilih={};for(const g in semua){new Set(semua[g].jadwal.map(j=>j.nama)).forEach(n=>{sinkron[g+SEP+n]=sig(g,n)});sinkronPilih[g]=JSON.stringify(semua[g].terpilih||null)}}
+async function muat(){
+  try{const d=await(await fetch("/api/state")).json();semua={};
+    for(const g in d.kelompok){const k=d.kelompok[g];semua[g]={jadwal:k.jadwal,nextId:Math.max(1,...k.jadwal.map(j=>j.id+1)),terpilih:k.terpilih||null}}
+    let a=null;try{a=localStorage.getItem("temuwaktu-aktif")}catch(e){}
+    grupAktif=a in semua?a:Object.keys(semua)[0]}catch(e){}
+  pakai();catatSinkron();
+}
+// Hanya orang yang datanya berubah yang dikirim ke server
+function simpan(){
+  semua[grupAktif]={jadwal,nextId,terpilih};
+  try{localStorage.setItem("temuwaktu-aktif",grupAktif)}catch(e){}
+  const g=grupAktif,nama=new Set(jadwal.map(j=>j.nama));
+  Object.keys(sinkron).forEach(k=>{if(k.startsWith(g+SEP))nama.add(k.slice(g.length+SEP.length))});
+  nama.forEach(n=>{const t=sig(g,n);if(sinkron[g+SEP+n]===t)return;sinkron[g+SEP+n]=t;kirim("/api/orang",{kelompok:g,nama:n,jadwal:jadwal.filter(j=>j.nama===n).map(j=>({hari:j.hari,mulai:j.mulai,selesai:j.selesai}))})});
+  const pt=JSON.stringify(terpilih||null);if(sinkronPilih[g]!==pt){sinkronPilih[g]=pt;kirim("/api/pilihan",{kelompok:g,pilihan:terpilih})}
+}
+// Ambil perubahan dari orang lain tiap beberapa detik
+async function segarkan(){
+  if(melukis!==null)return;
+  try{await antrean;const d=await(await fetch("/api/state")).json();const k=d.kelompok[grupAktif];if(!k)return;
+    const ring=a=>JSON.stringify(a.map(j=>[j.nama,j.hari,j.mulai,j.selesai]).sort());
+    if(ring(k.jadwal)===ring(jadwal))return;
+    jadwal=k.jadwal;nextId=Math.max(1,...jadwal.map(j=>j.id+1));semua[grupAktif]={jadwal,nextId,terpilih};catatSinkron();render()}catch(e){}
+}
+function toMin(s){const[h,m]=s.split(":").map(Number);return h*60+m}
+function toJam(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const $=id=>document.getElementById(id);
+const namaSemua=()=>[...new Set(jadwal.map(j=>j.nama))];
+const pesertaAktif=()=>namaSemua().filter(n=>!nonaktif.has(n));
+
+function sibuk(nama,hari,t0,t1){
+  if($("makan").checked&&t0<780&&t1>720)return true;
+  const jd=parseInt($("jeda").value)||0;
+  return jadwal.some(j=>j.nama===nama&&j.hari===hari&&toMin(j.mulai)-jd<t1&&toMin(j.selesai)+jd>t0);
+}
+
+function tambah(){
+  const nama=$("nama").value.trim(),hariList=[...document.querySelectorAll("#hariPilih input:checked")].map(x=>x.value),m=$("mulai").value,s=$("selesai").value;
+  if(!hariList.length)return $("pesan").textContent="Pilih minimal satu hari.";
+  if(!nama)return $("pesan").textContent="Nama tidak boleh kosong.";
+  if(!m||!s)return $("pesan").textContent="Isi jam mulai dan jam selesai.";
+  if(toMin(m)>=toMin(s))return $("pesan").textContent="Jam selesai harus lebih besar dari jam mulai.";
+  if(editId!==null){jadwal=jadwal.filter(j=>j.id!==editId);editId=null}
+  let bentrok=0;
+  hariList.forEach(hari=>{
+    if(jadwal.some(j=>j.nama===nama&&j.hari===hari&&toMin(j.mulai)<toMin(s)&&toMin(j.selesai)>toMin(m)))bentrok++;
+    jadwal.push({id:nextId++,nama,hari,mulai:m,selesai:s});
+  });
+  $("pesan").textContent=bentrok?"Tersimpan, tapi "+bentrok+" jadwal bentrok dengan jadwal lain milik "+nama+".":"";
+  simpan();render();
+}
+
+function hapus(id){jadwal=jadwal.filter(j=>j.id!==id);simpan();render()}
+function ubah(id){const j=jadwal.find(x=>x.id===id);if(!j)return;editId=id;$("nama").value=j.nama;$("mulai").value=j.mulai;$("selesai").value=j.selesai;document.querySelectorAll("#hariPilih input").forEach(x=>x.checked=x.value===j.hari);render();$("manual").open=true;$("nama").focus()}
+const wa=s=>s.absen.filter(n=>wajib.has(n)).length;
+function renderGrup(){$("hapusGrup").disabled=Object.keys(semua).length<2;$("hapusGrup").textContent=hapusGrupSiap?"Klik lagi untuk menghapus":"Hapus jadwal ini";$("grup").innerHTML=Object.keys(semua).map(g=>'<option'+(g===grupAktif?' selected':'')+'>'+esc(g)+'</option>').join("")}
+function salin(t){$("kotak").value=t;$("kotak").select();try{navigator.clipboard.writeText(t)}catch(e){}$("pesan2").textContent="Teks ada di kotak di bawah. Jika belum tersalin, tekan Ctrl+C."}
+function teksSlot(s){return (s.acara||"Jadwal "+grupAktif)+"\n"+s.hari+", "+toJam(s.mulai)+" – "+toJam(s.selesai)+(s.lokasi?"\nTempat: "+s.lokasi:"")+"\nHadir: "+s.hadir.join(", ")+(s.absen.length?"\nBerhalangan: "+s.absen.join(", "):"")}
+function ics(s){const d=new Date();d.setDate(d.getDate()+(HARI.indexOf(s.hari)-(d.getDay()+6)%7+7)%7);const tgl=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");const f=n=>tgl+"T"+toJam(n).replace(":","")+"00";return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Cari Waktu Bersama//ID","BEGIN:VEVENT","UID:"+Date.now()+"@jadwal-bersama","DTSTAMP:"+tgl+"T000000Z","DTSTART:"+f(s.mulai),"DTEND:"+f(s.selesai),"SUMMARY:"+esk(s.acara||grupAktif),...(s.lokasi?["LOCATION:"+esk(s.lokasi)]:[]),"END:VEVENT","END:VCALENDAR"].join("\r\n")}
+
+
+// Mencari semua jendela waktu sepanjang durasi minimal, lalu menggabungkan yang peserta hadirnya sama
+function cari(){
+  const peserta=pesertaAktif();
+  const awal=toMin($("awal").value||"08:00"),akhir=toMin($("akhir").value||"22:00");
+  const durasi=parseFloat($("durasi").value)||1;
+  const k=Math.max(1,Math.ceil(durasi*60/LANGKAH));
+  const hasil=[];
+  if(!peserta.length||awal>=akhir)return hasil;
+  const fh=$("filterHari").value;
+  HARI.forEach(hari=>{
+    const ix=HARI.indexOf(hari);if((fh==="kerja"&&ix>4)||(fh==="akhir"&&ix<5))return;
+    let cur=null;
+    for(let t=awal;t+k*LANGKAH<=akhir;t+=LANGKAH){
+      const hadir=peserta.filter(n=>!sibuk(n,hari,t,t+k*LANGKAH));
+      const kunci=hadir.join("|");
+      if(cur&&cur.kunci===kunci&&cur.selesai===t+k*LANGKAH-LANGKAH){cur.selesai=t+k*LANGKAH}
+      else{
+        if(cur&&cur.hadir.length)hasil.push(cur);
+        cur={hari,mulai:t,selesai:t+k*LANGKAH,hadir,kunci,absen:peserta.filter(n=>!hadir.includes(n))};
+      }
+    }
+    if(cur&&cur.hadir.length)hasil.push(cur);
+  });
+  return hasil;
+}
+
+function kartu(s){
+  return '<div class="slot"><div class="hari">'+s.hari+'</div><div class="jam">'+toJam(s.mulai)+' – '+toJam(s.selesai)+
+  '<span class="skor">'+s.hadir.length+' orang</span></div><small>Hadir: '+s.hadir.map(esc).join(", ")+'</small>'+
+  (s.absen.length?'<small class="abs">Berhalangan: '+s.absen.map(esc).join(", ")+(s.absen.some(n=>wajib.has(n))?" (termasuk peserta wajib)":"")+'</small>':'')+'<button class="kecil pilih" data-pilih="'+s.hari+'|'+s.mulai+'|'+s.selesai+'">Pilih slot ini</button></div>';
+}
+
+function render(){
+  renderGrup();gridMuat();gridRender();
+  $("sapa").textContent=(h=>h<11?"Selamat pagi":h<15?"Selamat siang":h<19?"Selamat sore":"Selamat malam")(new Date().getHours());
+  $("tambah").textContent=editId!==null?"Simpan perubahan":"Simpan jadwal sibuk";$("batalEdit").hidden=editId===null;
+  $("hapusSemua").textContent=hapusSiap?"Klik lagi untuk menghapus semua":"Hapus semua jadwal grup ini";
+  $("terpilihBox").hidden=!terpilih;$("acaraNama").value=terpilih&&terpilih.acara||"";$("acaraLokasi").value=terpilih&&terpilih.lokasi||"";if(terpilih)$("terpilih").innerHTML=kartu(terpilih).replace(/<button.*<\/button>/,"");
+  $("daftarNama").innerHTML=namaSemua().map(n=>'<option value="'+esc(n)+'">').join("");
+
+  const nm=namaSemua();
+  $("daftar").innerHTML=nm.length?nm.map(n=>{
+    return '<div class="org"><div class="item"><b>'+esc(n)+'</b><button class="kecil" data-edit="'+esc(n)+'">Edit</button></div></div>';
+  }).join(""):'<p class="kosong">Belum ada jadwal. Tandai jam sibuk di Langkah 1.</p>';
+
+  $("peserta").innerHTML=nm.length?nm.map(n=>'<label><input type="checkbox" data-n="'+esc(n)+'"'+(nonaktif.has(n)?"":" checked")+'>'+esc(n)+' <span class="wj"><input type="checkbox" data-w="'+esc(n)+'"'+(wajib.has(n)?" checked":"")+' aria-label="Wajib hadir: '+esc(n)+'"> wajib</span></label>').join(""):'<span class="kosong">Belum ada peserta.</span>';
+
+  const peserta=pesertaAktif(),total=peserta.length;
+  ambilHasil(peserta,total);
+}
+
+async function ambilHasil(peserta,total){
+  const token=++tokenHasil;let data={penuh:[],sisa:[]};
+  if(peserta.length){try{await antrean;
+    const r=await fetch("/api/hasil",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kelompok:grupAktif,durasi:parseFloat($("durasi").value)||1,awal:$("awal").value||"08:00",akhir:$("akhir").value||"22:00",jeda:parseInt($("jeda").value)||0,makan:$("makan").checked,filter_hari:$("filterHari").value,peserta,wajib:[...wajib]})});
+    data=await r.json()}catch(e){}}
+  if(token!==tokenHasil)return;
+  const penuh=data.penuh||[],sisa=data.sisa||[];hasilTerakhir=penuh.concat(sisa);
+  $("semua").innerHTML=penuh.length?penuh.map(kartu).join(""):'<p class="kosong">'+(total?"Tidak ada waktu saat semua peserta kosong untuk durasi ini. Lihat jadwal optimal di bawah.":"Tambahkan jadwal dulu untuk melihat hasil.")+'</p>';
+  $("infoOpt").textContent=total?(penuh.length?"Semua orang bisa hadir di slot di atas. Ini pilihan lain saat sebagian orang berhalangan.":"Slot dengan jumlah peserta hadir terbanyak."):"";
+  $("optimal").innerHTML=sisa.map(kartu).join("");
+  const bt=penuh[0]||sisa[0];
+  $("unggulan").innerHTML=bt?'<div class="mini">Waktu terbaik</div><div class="besar">'+bt.hari+'</div><div class="besar2">'+toJam(bt.mulai)+' – '+toJam(bt.selesai)+'</div><div class="mini">'+(bt.absen.length?bt.hadir.length+' dari '+total+' orang bisa hadir':'Semua '+total+' orang kosong')+'</div>':'<div class="mini">Waktu terbaik</div><div class="besar2">Belum ada</div>';
+  $("ringkas").textContent=total?total+" orang · "+jadwal.length+" blok sibuk · "+grupAktif:"Mulai dengan mengetik nama dan menandai jam sibuk di Langkah 1.";
+}
+let tokenHasil=0;
+$("tambah").addEventListener("click",tambah);
+$("daftar").addEventListener("click",e=>{const id=e.target.dataset.hapus;if(id)hapus(Number(id))});
+$("peserta").addEventListener("change",e=>{const w=e.target.dataset.w;if(w!==undefined){e.target.checked?wajib.add(w):wajib.delete(w);return render()}const n=e.target.dataset.n;if(n===undefined)return;e.target.checked?nonaktif.delete(n):nonaktif.add(n);render()});
+["durasi","awal","akhir","makan","filterHari","jeda"].forEach(id=>$(id).addEventListener("change",render));
+document.addEventListener("click",e=>{const p=e.target.dataset.pilih;if(p){const[h,m,s]=p.split("|");const lama=terpilih;terpilih=hasilTerakhir.find(x=>x.hari===h&&x.mulai==m&&x.selesai==s)||null;if(terpilih&&lama){terpilih.acara=lama.acara;terpilih.lokasi=lama.lokasi}simpan();render()}const u=e.target.dataset.ubah;if(u)ubah(Number(u))});
+$("hariPilih").innerHTML=HARI.map(h=>'<label><input type="checkbox" value="'+h+'"'+(h==="Senin"?" checked":"")+'>'+h+'</label>').join("");
+$("grup").addEventListener("change",()=>{simpan();grupAktif=$("grup").value;pakai();render()});
+$("batalEdit").addEventListener("click",()=>{editId=null;render()});
+$("hapusSemua").addEventListener("click",()=>{if(!hapusSiap){hapusSiap=true;setTimeout(()=>{hapusSiap=false;render()},4000);return render()}jadwal=[];terpilih=null;hapusSiap=false;simpan();render()});
+$("salinTerpilih").addEventListener("click",()=>terpilih&&salin(teksSlot(terpilih)));
+$("buatIcs").addEventListener("click",()=>{if(!terpilih)return;$("kotak").value=ics(terpilih);$("kotak").select();$("pesan2").textContent="Salin teks ini, simpan sebagai file berakhiran .ics, lalu buka untuk menambahkannya ke kalender."});
+$("batalPilih").addEventListener("click",()=>{terpilih=null;simpan();render()});
+const NS=28;let gridSet=new Set(),gridNama="",melukis=null;
+function gridMuat(){gridSet=new Set();jadwal.filter(j=>j.nama===gridNama).forEach(j=>{for(let i=0;i<NS;i++){const t=480+i*30;if(toMin(j.mulai)<t+30&&toMin(j.selesai)>t)gridSet.add(j.hari+"|"+i)}})}
+function gridRender(){
+  let h='<table><thead><tr><th></th>'+HARI.map(x=>'<th><button class="kecil" data-hh="'+x+'">'+x.slice(0,3)+'</button></th>').join("")+'</tr></thead><tbody>';
+  for(let i=0;i<NS;i++){h+='<tr><td class="t"'+(i%2===0?' data-rr="'+i+'">'+toJam(480+i*30):'>')+'</td>';HARI.forEach(x=>{h+='<td class="g'+(gridSet.has(x+"|"+i)?' on':'')+'" data-c="'+x+'|'+i+'"></td>'});h+='</tr>'}
+  $("grid").innerHTML=h+'</tbody></table>';
+  $("salinDari").innerHTML='<option value="">Pilih nama</option>'+namaSemua().filter(n=>n!==gridNama).map(n=>'<option>'+esc(n)+'</option>').join("");
+}
+function terapkan(c){const k=c.dataset.c;melukis?gridSet.add(k):gridSet.delete(k);c.classList.toggle("on",melukis)}
+function commitGrid(){
+  if(!gridNama)return;
+  jadwal=jadwal.filter(j=>j.nama!==gridNama);
+  HARI.forEach(h=>{let s=-1;for(let i=0;i<=NS;i++){const on=i<NS&&gridSet.has(h+"|"+i);if(on&&s<0)s=i;if(!on&&s>=0){jadwal.push({id:nextId++,nama:gridNama,hari:h,mulai:toJam(480+s*30),selesai:toJam(480+i*30)});s=-1}}});
+  $("pesanGrid").textContent="";simpan();render();
+}
+$("grid").addEventListener("pointerdown",e=>{const c=e.target.closest("[data-c]");if(!c)return;if(!gridNama){$("pesanGrid").textContent="Isi nama dulu sebelum menandai jadwal.";return}e.preventDefault();melukis=!gridSet.has(c.dataset.c);terapkan(c)});
+$("grid").addEventListener("pointermove",e=>{if(melukis===null)return;const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest?el.closest("[data-c]"):null;if(c)terapkan(c)});
+document.addEventListener("pointerup",()=>{if(melukis===null)return;melukis=null;commitGrid()});
+$("grid").addEventListener("click",e=>{const hh=e.target.dataset.hh,rr=e.target.closest("[data-rr]");let keys=null;
+  if(hh)keys=Array.from({length:NS},(_,i)=>hh+"|"+i);else if(rr){const i=+rr.dataset.rr;keys=HARI.flatMap(x=>[x+"|"+i,x+"|"+(i+1)])}
+  if(!keys)return;if(!gridNama){$("pesanGrid").textContent="Isi nama dulu sebelum menandai jadwal.";return}
+  const penuh=keys.every(k=>gridSet.has(k));keys.forEach(k=>penuh?gridSet.delete(k):gridSet.add(k));commitGrid()});
+$("namaGrid").addEventListener("input",e=>{gridNama=e.target.value.trim();$("pesanGrid").textContent="";gridMuat();gridRender()});
+$("salinDari").addEventListener("change",e=>{const n=e.target.value;if(!n)return;if(!gridNama){e.target.value="";return $("pesanGrid").textContent="Isi nama dulu sebelum menyalin."}const src=jadwal.filter(j=>j.nama===n);jadwal=jadwal.filter(j=>j.nama!==gridNama).concat(src.map(j=>({id:nextId++,nama:gridNama,hari:j.hari,mulai:j.mulai,selesai:j.selesai})));simpan();render()});
+$("kosongkanOrang").addEventListener("click",()=>{if(!gridNama)return;jadwal=jadwal.filter(j=>j.nama!==gridNama);simpan();render()});
+$("daftar").addEventListener("click",e=>{const n=e.target.dataset.edit;if(n===undefined)return;$("namaGrid").value=n;gridNama=n;gridMuat();gridRender();$("namaGrid").scrollIntoView({block:"center"})});
+const ubahDur=d=>{$("durasi").value=Math.max(0.5,(parseFloat($("durasi").value)||1)+d);render()};
+$("kurang").addEventListener("click",()=>ubahDur(-0.5));$("tambahDur").addEventListener("click",()=>ubahDur(0.5));
+let hapusGrupSiap=false;
+const esk=t=>t.replace(/[,;]/g,"\\$&");
+["acaraNama","acaraLokasi"].forEach(id=>$(id).addEventListener("input",()=>{if(!terpilih)return;terpilih.acara=$("acaraNama").value.trim();terpilih.lokasi=$("acaraLokasi").value.trim();simpan()}));
+const PRESET=[["Kuliah Sen–Jum 08:00–16:00",[0,1,2,3,4],"08:00","16:00"],["Kerja Sen–Jum 09:00–17:00",[0,1,2,3,4],"09:00","17:00"],["Makan siang tiap hari 12:00–13:00",[0,1,2,3,4,5,6],"12:00","13:00"],["Akhir pekan seharian",[5,6],"08:00","22:00"]];
+$("preset").innerHTML=PRESET.map((q,i)=>'<button class="kecil" data-pr="'+i+'">'+q[0]+'</button>').join("");
+$("preset").addEventListener("click",e=>{const i=e.target.dataset.pr;if(i===undefined)return;if(!gridNama){$("pesanGrid").textContent="Isi nama dulu sebelum memakai isi cepat.";return}const[,hr,a,b]=PRESET[i];hr.forEach(d=>{for(let t=toMin(a);t<toMin(b);t+=30)gridSet.add(HARI[d]+"|"+((t-480)/30))});commitGrid()});
+$("bukaBaru").addEventListener("click",()=>{$("panelBaru").hidden=false;$("grupBaru").focus()});
+$("batalBaru").addEventListener("click",()=>{$("panelBaru").hidden=true;$("pesanGrup").textContent=""});
+$("buatBaru").addEventListener("click",()=>{const g=$("grupBaru").value.trim();if(!g)return $("pesanGrup").textContent="Isi nama jadwal dulu.";if(semua[g])return $("pesanGrup").textContent="Nama itu sudah dipakai.";simpan();const salin=document.querySelector('input[name="asal"]:checked').value==="salin";const b=salin?JSON.parse(JSON.stringify(semua[grupAktif])):{jadwal:[],nextId:1};kirim("/api/kelompok",{nama:g,salin_dari:salin?grupAktif:null});b.terpilih=null;semua[g]=b;catatSinkron();grupAktif=g;pakai();$("grupBaru").value="";$("panelBaru").hidden=true;$("pesanGrup").textContent="";render()});
+$("hapusGrup").addEventListener("click",()=>{if(Object.keys(semua).length<2)return;if(!hapusGrupSiap){hapusGrupSiap=true;setTimeout(()=>{hapusGrupSiap=false;render()},4000);return render()}kirim("/api/kelompok/hapus",{nama:grupAktif});delete semua[grupAktif];grupAktif=Object.keys(semua)[0];hapusGrupSiap=false;pakai();simpan();render()});
+muat().then(()=>{render();setInterval(segarkan,8000)});
+</script>
+</body>
+</html>
