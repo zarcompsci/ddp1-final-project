@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from jadwal_sibuk import ambil_semua_jadwal
+from database import ambil_semua_jadwal
 
 
 def cari_waktu_kosong(

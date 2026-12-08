@@ -127,7 +127,14 @@ def hasil():
     # Slot dengan peserta hadir terbanyak (sebagian orang berhalangan)
     sisa = [
         ke_slot(s["hari"], s["mulai"], s["selesai"], s["hadir"], s["berhalangan"])
-        for s in cari_jadwal_optimal(jadwal, durasi, d.get("wajib", []), to_minutes(awal), to_minutes(akhir))
+        for s in cari_jadwal_optimal(
+            jadwal,
+            durasi,
+            d.get("wajib", []),
+            to_minutes(awal),
+            to_minutes(akhir),
+            hanya_terbaik=False,
+        )
         if s["berhalangan"] and hari_boleh(s["hari"], filter_hari)
     ][:6]
 

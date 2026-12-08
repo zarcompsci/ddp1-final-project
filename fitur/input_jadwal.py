@@ -1,29 +1,5 @@
-import sqlite3
 from datetime import datetime
-
-DB_NAME = "jadwal.db"
-
-
-def get_connection():
-    return sqlite3.connect(DB_NAME)
-
-
-def init_db():
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS jadwal (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nama TEXT NOT NULL,
-            hari TEXT NOT NULL,
-            jam_mulai TEXT NOT NULL,
-            jam_selesai TEXT NOT NULL
-        )
-    """)
-
-    conn.commit()
-    conn.close()
+from database import init_db, tambah_jadwal as db_tambah_jadwal
 
 
 def tambah_jadwal(nama, hari, jam_mulai, jam_selesai):
@@ -54,17 +30,6 @@ def tambah_jadwal(nama, hari, jam_mulai, jam_selesai):
         return
 
     init_db()
-
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        INSERT INTO jadwal
-        (nama, hari, jam_mulai, jam_selesai)
-        VALUES (?, ?, ?, ?)
-    """, (nama, hari, jam_mulai, jam_selesai))
-
-    conn.commit()
-    conn.close()
+    db_tambah_jadwal(nama.strip(), hari, jam_mulai, jam_selesai)
 
     print("Jadwal berhasil ditambahkan!")
