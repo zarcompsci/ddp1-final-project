@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from jadwal_sibuk import ambil_semua_jadwal
+from fitur.jadwal_sibuk import ambil_semua_jadwal
 
 
 def cari_waktu_kosong(
@@ -80,3 +80,8 @@ def cari_waktu_kosong(
         waktu_sekarang += timedelta(minutes=30)
 
     return hasil
+
+
+def saring_durasi(daftar_slot, durasi_minimal):
+    """Filter yang digunakan website: hanya slot dengan durasi cukup."""
+    return [s for s in daftar_slot if s["durasi_menit"] >= durasi_minimal]

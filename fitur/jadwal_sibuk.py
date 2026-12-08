@@ -33,3 +33,8 @@ def hapus_jadwal_sibuk(jadwal_id):
         print("Jadwal berhasil dihapus.")
     else:
         print("ID jadwal tidak ditemukan.")
+
+
+def ambil_jadwal_kelompok(kelompok):
+    """Data jadwal untuk API (berbeda dari tampilan terminal di atas)."""
+    return ambil_semua_jadwal(kelompok)

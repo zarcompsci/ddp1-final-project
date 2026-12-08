@@ -135,7 +135,6 @@ button.pri{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 8
 
 <script>
 const HARI=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
-const LANGKAH=30;
 let jadwal=[],nextId=1,nonaktif=new Set(),wajib=new Set(),terpilih=null,editId=null,hapusSiap=false,hasilTerakhir=[];
 let semua={"Kelompok 1":{jadwal:[],nextId:1,terpilih:null}},grupAktif="Kelompok 1";
 
@@ -166,8 +165,8 @@ async function segarkan(){
   if(melukis!==null)return;
   try{await antrean;const d=await(await fetch("/api/state")).json();const k=d.kelompok[grupAktif];if(!k)return;
     const ring=a=>JSON.stringify(a.map(j=>[j.nama,j.hari,j.mulai,j.selesai]).sort());
-    if(ring(k.jadwal)===ring(jadwal))return;
-    jadwal=k.jadwal;nextId=Math.max(1,...jadwal.map(j=>j.id+1));semua[grupAktif]={jadwal,nextId,terpilih};catatSinkron();render()}catch(e){}
+    if(ring(k.jadwal)===ring(jadwal)&&JSON.stringify(k.terpilih||null)===JSON.stringify(terpilih||null))return;
+    jadwal=k.jadwal;terpilih=k.terpilih||null;nextId=Math.max(1,...jadwal.map(j=>j.id+1));semua[grupAktif]={jadwal,nextId,terpilih};catatSinkron();render()}catch(e){}
 }
 function toMin(s){const[h,m]=s.split(":").map(Number);return h*60+m}
 function toJam(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
@@ -175,12 +174,6 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 const $=id=>document.getElementById(id);
 const namaSemua=()=>[...new Set(jadwal.map(j=>j.nama))];
 const pesertaAktif=()=>namaSemua().filter(n=>!nonaktif.has(n));
-
-function sibuk(nama,hari,t0,t1){
-  if($("makan").checked&&t0<780&&t1>720)return true;
-  const jd=parseInt($("jeda").value)||0;
-  return jadwal.some(j=>j.nama===nama&&j.hari===hari&&toMin(j.mulai)-jd<t1&&toMin(j.selesai)+jd>t0);
-}
 
 function tambah(){
   const nama=$("nama").value.trim(),hariList=[...document.querySelectorAll("#hariPilih input:checked")].map(x=>x.value),m=$("mulai").value,s=$("selesai").value;
@@ -207,32 +200,7 @@ function teksSlot(s){return (s.acara||"Jadwal "+grupAktif)+"\n"+s.hari+", "+toJa
 function ics(s){const d=new Date();d.setDate(d.getDate()+(HARI.indexOf(s.hari)-(d.getDay()+6)%7+7)%7);const tgl=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");const f=n=>tgl+"T"+toJam(n).replace(":","")+"00";return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Cari Waktu Bersama//ID","BEGIN:VEVENT","UID:"+Date.now()+"@jadwal-bersama","DTSTAMP:"+tgl+"T000000Z","DTSTART:"+f(s.mulai),"DTEND:"+f(s.selesai),"SUMMARY:"+esk(s.acara||grupAktif),...(s.lokasi?["LOCATION:"+esk(s.lokasi)]:[]),"END:VEVENT","END:VCALENDAR"].join("\r\n")}
 
 
-// Mencari semua jendela waktu sepanjang durasi minimal, lalu menggabungkan yang peserta hadirnya sama
-function cari(){
-  const peserta=pesertaAktif();
-  const awal=toMin($("awal").value||"08:00"),akhir=toMin($("akhir").value||"22:00");
-  const durasi=parseFloat($("durasi").value)||1;
-  const k=Math.max(1,Math.ceil(durasi*60/LANGKAH));
-  const hasil=[];
-  if(!peserta.length||awal>=akhir)return hasil;
-  const fh=$("filterHari").value;
-  HARI.forEach(hari=>{
-    const ix=HARI.indexOf(hari);if((fh==="kerja"&&ix>4)||(fh==="akhir"&&ix<5))return;
-    let cur=null;
-    for(let t=awal;t+k*LANGKAH<=akhir;t+=LANGKAH){
-      const hadir=peserta.filter(n=>!sibuk(n,hari,t,t+k*LANGKAH));
-      const kunci=hadir.join("|");
-      if(cur&&cur.kunci===kunci&&cur.selesai===t+k*LANGKAH-LANGKAH){cur.selesai=t+k*LANGKAH}
-      else{
-        if(cur&&cur.hadir.length)hasil.push(cur);
-        cur={hari,mulai:t,selesai:t+k*LANGKAH,hadir,kunci,absen:peserta.filter(n=>!hadir.includes(n))};
-      }
-    }
-    if(cur&&cur.hadir.length)hasil.push(cur);
-  });
-  return hasil;
-}
-
+// Pencarian jadwal dilakukan di backend Python melalui endpoint /api/hasil.
 function kartu(s){
   return '<div class="slot"><div class="hari">'+s.hari+'</div><div class="jam">'+toJam(s.mulai)+' – '+toJam(s.selesai)+
   '<span class="skor">'+s.hadir.length+' orang</span></div><small>Hadir: '+s.hadir.map(esc).join(", ")+'</small>'+
@@ -259,11 +227,13 @@ function render(){
 }
 
 async function ambilHasil(peserta,total){
-  const token=++tokenHasil;let data={penuh:[],sisa:[]};
+  const token=++tokenHasil;let data={penuh:[],sisa:[]},gagal=false;
   if(peserta.length){try{await antrean;
     const r=await fetch("/api/hasil",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kelompok:grupAktif,durasi:parseFloat($("durasi").value)||1,awal:$("awal").value||"08:00",akhir:$("akhir").value||"22:00",jeda:parseInt($("jeda").value)||0,makan:$("makan").checked,filter_hari:$("filterHari").value,peserta,wajib:[...wajib]})});
-    data=await r.json()}catch(e){}}
+    if(!r.ok)throw new Error("Gagal menghitung jadwal");
+    data=await r.json()}catch(e){gagal=true}}
   if(token!==tokenHasil)return;
+  if(gagal){$("semua").innerHTML='<p class="pesan">Gagal menghubungi backend Python. Pastikan Flask berjalan dan buka melalui http://127.0.0.1:5001/</p>';$("optimal").innerHTML="";$("infoOpt").textContent="";$("unggulan").textContent="Server belum terhubung";return}
   const penuh=data.penuh||[],sisa=data.sisa||[];hasilTerakhir=penuh.concat(sisa);
   $("semua").innerHTML=penuh.length?penuh.map(kartu).join(""):'<p class="kosong">'+(total?"Tidak ada waktu saat semua peserta kosong untuk durasi ini. Lihat jadwal optimal di bawah.":"Tambahkan jadwal dulu untuk melihat hasil.")+'</p>';
   $("infoOpt").textContent=total?(penuh.length?"Semua orang bisa hadir di slot di atas. Ini pilihan lain saat sebagian orang berhalangan.":"Slot dengan jumlah peserta hadir terbanyak."):"";
