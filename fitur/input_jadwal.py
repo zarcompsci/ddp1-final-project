@@ -1,70 +1,29 @@
-import sqlite3
+"""Validasi input dan penyimpanan jadwal sibuk anggota."""
 from datetime import datetime
 
-DB_NAME = "jadwal.db"
+import database
+from fitur.cari_waktu_kosong import HARI
 
 
-def get_connection():
-    return sqlite3.connect(DB_NAME)
-
-
-def init_db():
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS jadwal (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nama TEXT NOT NULL,
-            hari TEXT NOT NULL,
-            jam_mulai TEXT NOT NULL,
-            jam_selesai TEXT NOT NULL
-        )
-    """)
-
-    conn.commit()
-    conn.close()
-
-
-def tambah_jadwal(nama, hari, jam_mulai, jam_selesai):
-
-    hari_valid = [
-        "Senin", "Selasa", "Rabu",
-        "Kamis", "Jumat", "Sabtu", "Minggu"
-    ]
-
-    if not nama.strip():
-        print("Nama tidak boleh kosong.")
-        return
-
-    if hari not in hari_valid:
-        print("Hari tidak valid.")
-        return
-
+def validasi_blok(hari, mulai, selesai):
+    """Kembalikan pesan error; None berarti valid."""
+    if hari not in HARI:
+        return "Hari tidak valid."
     try:
-        mulai = datetime.strptime(jam_mulai, "%H:%M")
-        selesai = datetime.strptime(jam_selesai, "%H:%M")
+        jam_mulai = datetime.strptime(mulai, "%H:%M")
+        jam_selesai = datetime.strptime(selesai, "%H:%M")
+    except (ValueError, TypeError):
+        return "Format jam harus HH:MM."
+    if jam_mulai >= jam_selesai:
+        return "Jam selesai harus lebih besar dari jam mulai."
+    return None
 
-        if mulai >= selesai:
-            print("Jam selesai harus lebih besar dari jam mulai.")
-            return
 
-    except ValueError:
-        print("Format jam harus HH:MM.")
-        return
-
-    init_db()
-
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        INSERT INTO jadwal
-        (nama, hari, jam_mulai, jam_selesai)
-        VALUES (?, ?, ?, ?)
-    """, (nama, hari, jam_mulai, jam_selesai))
-
-    conn.commit()
-    conn.close()
-
-    print("Jadwal berhasil ditambahkan!")
+def tambah_jadwal(nama, hari, jam_mulai, jam_selesai, kelompok=database.KELOMPOK_DEFAULT):
+    if not isinstance(nama, str) or not nama.strip():
+        return "Nama tidak boleh kosong."
+    pesan = validasi_blok(hari, jam_mulai, jam_selesai)
+    if pesan:
+        return pesan
+    database.tambah_jadwal(nama.strip(), hari, jam_mulai, jam_selesai, kelompok)
+    return None
